@@ -13,7 +13,6 @@ const T = {
   review_submit:['レビューを投稿','Post review','Publier l’avis'],
   reviews_p:['ご来店の感想やおすすめのお料理を教えてください。','Share your visit and your favourite dish.','Partagez votre expérience et votre plat préféré.'],
   r_name:['お名前','Name','Nom'],
-  r_email:['メールアドレス','Email','Adresse e-mail'],
   r_message:['レビュー','Review','Avis'],
   r_rating:['評価','Rating','Note'],
   r_photo:['写真またはGIFを添付','Attach photo or GIF','Ajouter une photo ou un GIF'],
@@ -148,11 +147,21 @@ $('clear').addEventListener('click', () => {
   renderOrder();
 });
 
+const SUPABASE_URL = 'https://qimkotmdtcswawqrflat.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_EXBIznvKOhIJrh1qX6fwmw_BYdM0y5T';
+
+let supabaseClient = null;
 let reviews = [];
 
 try {
-  reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
-  if (!Array.isArray(reviews)) reviews = [];
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+} catch (_) {
+  supabaseClient = null;
+}
+
+try {
+  const savedReviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+  reviews = Array.isArray(savedReviews) ? savedReviews : [];
 } catch (_) {
   reviews = [];
 }
@@ -181,47 +190,110 @@ function renderReviews() {
   const allReviews = [...fakeReviews, ...reviews];
   $('review-list').innerHTML = allReviews.map(review => {
     const rating = Math.min(5, Math.max(1, Number(review.rating) || 5));
-    const image = typeof review.image === 'string' ? escapeHtml(review.image) : '';
+    const image = typeof review.image_url === 'string'
+      ? review.image_url
+      : typeof review.image === 'string' ? review.image : '';
+    const safeImage = /^(images\/|https:\/\/|data:image\/)/.test(image)
+      ? escapeHtml(image)
+      : '';
+
     return `
       <article class="review-card">
         <div class="review-stars" aria-label="${rating}/5">${'★'.repeat(rating)}${'☆'.repeat(5 - rating)}</div>
-        ${image ? `<img class="review-photo" src="${image}" alt="">` : ''}
-        <p>“${escapeHtml(review.text)}”</p>
+        ${safeImage ? `<img class="review-photo" src="${safeImage}" alt="">` : ''}
+        <p>“${escapeHtml(review.message || review.text)}”</p>
         <strong>${escapeHtml(review.name)}</strong>
       </article>
     `;
   }).join('');
 }
 
+async function loadSupabaseReviews() {
+  if (!supabaseClient) return;
+
+  const {data, error} = await supabaseClient
+    .from('reviews')
+    .select('id,name,message,rating,image_url,created_at')
+    .order('created_at', {ascending: false})
+    .limit(100);
+
+  if (!error && Array.isArray(data)) {
+    reviews = data;
+    renderReviews();
+  } else {
+    $('review-status').textContent = 'Подключение к базе отзывов пока не настроено.';
+  }
+}
+
 $('review-form').addEventListener('submit', async e => {
   e.preventDefault();
   const fields = new FormData(e.currentTarget);
   const name = String(fields.get('name') || '').trim();
-  const text = String(fields.get('message') || '').trim();
+  const message = String(fields.get('message') || '').trim();
   const rating = Number(fields.get('rating')) || 5;
   const photo = e.currentTarget.elements.photo.files[0];
-  if (!name || !text) return;
+  if (!name || !message) return;
 
-  let image = '';
+  let imageUrl = '';
+
   if (photo) {
     if (!photo.type.startsWith('image/') || photo.size > 2 * 1024 * 1024) {
-      $('review-status').textContent = '画像は2MB以下で選択してください。';
+      $('review-status').textContent = 'Выберите изображение или GIF размером не более 2 МБ.';
       return;
     }
-    image = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = reject;
-      reader.readAsDataURL(photo);
-    });
+
+    if (supabaseClient) {
+      const extension = photo.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const fileName = `review-${Date.now()}-${crypto.randomUUID?.() || Math.random().toString(36).slice(2)}.${extension}`;
+      const {error: uploadError} = await supabaseClient.storage
+        .from('review-media')
+        .upload(fileName, photo, {cacheControl: '3600', upsert: false});
+
+      if (uploadError) {
+        $('review-status').textContent = 'Не удалось загрузить фото. Проверьте Storage в Supabase.';
+        return;
+      }
+
+      const {data: publicUrl} = supabaseClient.storage
+        .from('review-media')
+        .getPublicUrl(fileName);
+      imageUrl = publicUrl.publicUrl;
+    } else {
+      imageUrl = await new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(photo);
+      });
+    }
   }
 
-  reviews.unshift({name, text, rating, image});
-  try { localStorage.setItem('reviews', JSON.stringify(reviews)); } catch (_) {}
+  if (supabaseClient) {
+    const {error} = await supabaseClient
+      .from('reviews')
+      .insert([{name, message, rating, image_url: imageUrl || null}]);
+
+    if (error) {
+      $('review-status').textContent = 'Не удалось отправить отзыв. Проверьте настройки таблицы.';
+      return;
+    }
+
+    await loadSupabaseReviews();
+  } else {
+    reviews.unshift({name, message, rating, image: imageUrl});
+    try { localStorage.setItem('reviews', JSON.stringify(reviews)); } catch (_) {}
+    renderReviews();
+  }
+
   e.currentTarget.reset();
-  renderReviews();
   $('review-status').textContent = t('review_thanks');
 });
+
+if (supabaseClient) {
+  supabaseClient
+    .channel('public-reviews')
+    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'reviews'}, () => loadSupabaseReviews())
+    .subscribe();
+}
 
 function applyLang() {
   document.documentElement.lang = LANGS[li];
@@ -293,3 +365,4 @@ try {
   li = LANGS.includes(savedLang) ? LANGS.indexOf(savedLang) : 0;
 } catch (_) {}
 applyLang();
+loadSupabaseReviews();
