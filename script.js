@@ -180,13 +180,13 @@ function getFakeReviews() {
       name: t('review_person_1'),
       text: t('review_fake_1'),
       rating: 5,
-      image: 'images/beef.jpg'
+      image: 'images/dish1.jpg'
     },
     {
       name: t('review_person_2'),
       text: t('review_fake_2'),
       rating: 5,
-      image: 'images/carrot.jpg'
+      image: 'images/dish2.jpg'
     }
   ];
 }
