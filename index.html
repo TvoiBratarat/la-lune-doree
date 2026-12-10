@@ -13,6 +13,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js" defer></script>
+  <script src="ui-language.js" defer></script>
 </head>
 
 <body>
@@ -35,7 +36,7 @@
         <button type="button" data-lang="fr">FR</button>
       </div>
 
-      <button class="admin-toggle" id="admin-toggle" type="button">Админ</button>
+      <button class="admin-toggle" id="admin-toggle" type="button" data-ui-i18n="admin">Админ</button>
     </div>
   </header>
 
@@ -63,32 +64,23 @@
           <h2 data-i18n="nav_about"></h2>
           <p data-i18n="about_p"></p>
         </div>
-
         <img src="images/table.jpg" alt="">
       </div>
     </section>
 
     <section id="fame">
       <h2 data-i18n="nav_fame"></h2>
-
       <div class="split">
         <img src="images/chef.jpg" alt="">
-
         <div>
-          <h3>
-            <img class="star" src="images/award.png" alt="">
-            <span data-i18n="f1_h"></span>
-          </h3>
+          <h3><img class="star" src="images/award.png" alt=""><span data-i18n="f1_h"></span></h3>
           <p data-i18n="f1_p"></p>
-
           <h3 data-i18n="f2_h"></h3>
           <p data-i18n="f2_p"></p>
-
           <h3 data-i18n="f3_h"></h3>
           <p data-i18n="f3_p"></p>
         </div>
       </div>
-
       <div class="pair">
         <img src="images/plating.jpg" alt="">
         <img src="images/garnish.jpg" alt="">
@@ -98,39 +90,19 @@
     <section id="picker">
       <h2 data-i18n="nav_picker"></h2>
       <p data-i18n="picker_p"></p>
-
       <form id="picker-form">
         <label>
-          <span>
-            <span data-i18n="f_budget"></span>:
-            <output id="price-out"></output>
-          </span>
-
+          <span><span data-i18n="f_budget"></span>: <output id="price-out"></output></span>
           <input type="range" name="price" min="800" max="5000" step="100" value="5000">
         </label>
-
         <fieldset>
           <legend data-i18n="f_spice"></legend>
-
-          <label>
-            <input type="radio" name="spice" value="any" checked>
-            <span data-i18n="sp_any"></span>
-          </label>
-
-          <label>
-            <input type="radio" name="spice" value="none">
-            <span data-i18n="sp_none"></span>
-          </label>
-
-          <label>
-            <input type="radio" name="spice" value="mid">
-            <span data-i18n="sp_mid"></span>
-          </label>
+          <label><input type="radio" name="spice" value="any" checked><span data-i18n="sp_any"></span></label>
+          <label><input type="radio" name="spice" value="none"><span data-i18n="sp_none"></span></label>
+          <label><input type="radio" name="spice" value="mid"><span data-i18n="sp_mid"></span></label>
         </fieldset>
-
         <label>
           <span data-i18n="f_taste"></span>
-
           <select name="taste">
             <option value="any" data-i18n="ta_any"></option>
             <option value="hearty" data-i18n="ta_hearty"></option>
@@ -140,10 +112,8 @@
             <option value="light" data-i18n="ta_light"></option>
           </select>
         </label>
-
         <label>
           <span data-i18n="f_kcal"></span>
-
           <select name="kcal">
             <option value="any" data-i18n="kc_any"></option>
             <option value="400" data-i18n="kc_400"></option>
@@ -151,12 +121,7 @@
             <option value="800" data-i18n="kc_800"></option>
           </select>
         </label>
-
-        <label class="check">
-          <input type="checkbox" name="noalc">
-          <span data-i18n="f_noalc"></span>
-        </label>
-
+        <label class="check"><input type="checkbox" name="noalc"><span data-i18n="f_noalc"></span></label>
         <div class="actions">
           <button class="btn" type="submit" data-i18n="btn_pick"></button>
           <button class="btn ghost" type="reset" data-i18n="btn_reset"></button>
@@ -174,36 +139,24 @@
     <section id="order">
       <h2 data-i18n="nav_order"></h2>
       <p data-i18n="order_p"></p>
-
       <ul id="order-list" class="dishes"></ul>
-
-      <p class="total">
-        <span data-i18n="total"></span>:
-        <strong id="total"></strong>
-      </p>
-      <p class="total">
-        <span data-i18n="time_total"></span>:
-        <strong id="time-total">0</strong>
-      </p>
-
+      <p class="total"><span data-i18n="total"></span>: <strong id="total"></strong></p>
+      <p class="total"><span data-i18n="time_total"></span>: <strong id="time-total">0</strong></p>
       <button class="btn ghost" id="clear" type="button" data-i18n="clear"></button>
     </section>
 
     <section id="reviews">
       <h2 data-i18n="nav_reviews"></h2>
       <p data-i18n="reviews_p"></p>
-
       <form id="review-form">
         <label>
           <span data-i18n="r_name"></span>
           <input type="text" name="name" required>
         </label>
-
         <label>
           <span data-i18n="r_message"></span>
           <textarea name="message" rows="4" required></textarea>
         </label>
-
         <fieldset class="review-rating">
           <legend data-i18n="r_rating"></legend>
           <label><input type="radio" name="rating" value="1" required><span>★</span></label>
@@ -212,37 +165,30 @@
           <label><input type="radio" name="rating" value="4"><span>★★★★</span></label>
           <label><input type="radio" name="rating" value="5" checked><span>★★★★★</span></label>
         </fieldset>
-
         <label>
           <span data-i18n="r_photo"></span>
-          <input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp">
+          <span class="file-picker">
+            <button class="file-picker-button" id="photo-browse" type="button" data-ui-i18n="file_choose">Выберите файл</button>
+            <span id="photo-file-name" aria-live="polite"></span>
+          </span>
+          <input class="file-input-native" id="review-photo" type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp" aria-label="Attach photo or GIF">
         </label>
-
         <div class="actions">
           <button class="btn" type="submit" data-i18n="btn_send"></button>
           <button class="btn ghost" type="reset" data-i18n="btn_reset"></button>
         </div>
       </form>
-
       <p id="review-status" role="status"></p>
       <div id="review-list" class="reviews"></div>
-
       <div id="admin-panel" class="admin-panel" hidden>
         <form id="admin-login-form">
-          <label>
-            <span>Email</span>
-            <input type="email" name="email" required>
-          </label>
-          <label>
-            <span>Пароль</span>
-            <input type="password" name="password" required>
-          </label>
-          <button class="btn" type="submit">Войти</button>
+          <label><span data-ui-i18n="email">Email</span><input type="email" name="email" required></label>
+          <label><span data-ui-i18n="password">Пароль</span><input type="password" name="password" required></label>
+          <button class="btn" type="submit" data-ui-i18n="sign_in">Войти</button>
         </form>
-
         <div id="admin-session" hidden>
           <span id="admin-email"></span>
-          <button class="btn ghost" id="admin-logout" type="button">Выйти</button>
+          <button class="btn ghost" id="admin-logout" type="button" data-ui-i18n="sign_out">Выйти</button>
         </div>
       </div>
     </section>
@@ -256,8 +202,6 @@
   </main>
 
   <a class="cart" id="cart" href="#order" hidden></a>
-
   <footer data-i18n="foot"></footer>
 </body>
-
 </html>
