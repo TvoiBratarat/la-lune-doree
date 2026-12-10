@@ -172,8 +172,10 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function renderReviews() {
-  const fakeReviews = [
+let isAdmin = false;
+
+function getFakeReviews() {
+  return [
     {
       name: t('review_person_1'),
       text: t('review_fake_1'),
@@ -187,7 +189,27 @@ function renderReviews() {
       image: 'images/carrot.jpg'
     }
   ];
-  const allReviews = [...fakeReviews, ...reviews];
+}
+
+function updateRatingSummary() {
+  const allReviews = [...getFakeReviews(), ...reviews];
+  const ratings = allReviews
+    .map(review => Number(review.rating))
+    .filter(rating => Number.isFinite(rating) && rating >= 1 && rating <= 5);
+  const average = ratings.length
+    ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length
+    : 0;
+
+  $('site-rating').textContent = average.toFixed(1);
+  $('rating-count').textContent = `(${ratings.length})`;
+  document.querySelector('.site-rating')?.setAttribute(
+    'aria-label',
+    `${average.toFixed(1)} out of 5, ${ratings.length} reviews`
+  );
+}
+
+function renderReviews() {
+  const allReviews = [...getFakeReviews(), ...reviews];
   $('review-list').innerHTML = allReviews.map(review => {
     const rating = Math.min(5, Math.max(1, Number(review.rating) || 5));
     const image = typeof review.image_url === 'string'
@@ -203,9 +225,12 @@ function renderReviews() {
         ${safeImage ? `<img class="review-photo" src="${safeImage}" alt="">` : ''}
         <p>“${escapeHtml(review.message || review.text)}”</p>
         <strong>${escapeHtml(review.name)}</strong>
+        ${isAdmin && review.id ? `<button class="review-delete" type="button" data-review-id="${review.id}">Удалить</button>` : ''}
       </article>
     `;
   }).join('');
+
+  updateRatingSummary();
 }
 
 async function loadSupabaseReviews() {
@@ -288,12 +313,77 @@ $('review-form').addEventListener('submit', async e => {
   $('review-status').textContent = t('review_thanks');
 });
 
+$('admin-toggle').addEventListener('click', () => {
+  $('admin-panel').hidden = !$('admin-panel').hidden;
+});
+
+async function syncAdminSession() {
+  if (!supabaseClient) return;
+  const {data} = await supabaseClient.auth.getSession();
+  const user = data.session?.user || null;
+  isAdmin = Boolean(user && user.app_metadata?.role === 'admin');
+
+  $('admin-login-form').hidden = Boolean(user);
+  $('admin-session').hidden = !Boolean(user);
+  $('admin-email').textContent = user?.email || '';
+  renderReviews();
+}
+
+$('admin-login-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const fields = new FormData(e.currentTarget);
+
+  const {error} = await supabaseClient.auth.signInWithPassword({
+    email: String(fields.get('email') || '').trim(),
+    password: String(fields.get('password') || '')
+  });
+
+  if (error) {
+    $('review-status').textContent = 'Не удалось войти как администратор.';
+    return;
+  }
+
+  e.currentTarget.reset();
+  await syncAdminSession();
+});
+
+$('admin-logout').addEventListener('click', async () => {
+  await supabaseClient.auth.signOut();
+  isAdmin = false;
+  $('admin-login-form').hidden = false;
+  $('admin-session').hidden = true;
+  renderReviews();
+});
+
+document.addEventListener('click', async e => {
+  const button = e.target.closest('.review-delete');
+  if (!button || !isAdmin) return;
+
+  if (!confirm('Удалить этот отзыв?')) return;
+
+  const reviewId = Number(button.dataset.reviewId);
+  const {error} = await supabaseClient
+    .from('reviews')
+    .delete()
+    .eq('id', reviewId);
+
+  if (error) {
+    $('review-status').textContent = 'Не удалось удалить отзыв.';
+    return;
+  }
+
+  await loadSupabaseReviews();
+});
+
 if (supabaseClient) {
+  supabaseClient.auth.onAuthStateChange(() => syncAdminSession());
   supabaseClient
     .channel('public-reviews')
-    .on('postgres_changes', {event: 'INSERT', schema: 'public', table: 'reviews'}, () => loadSupabaseReviews())
+    .on('postgres_changes', {event: '*', schema: 'public', table: 'reviews'}, () => loadSupabaseReviews())
     .subscribe();
 }
+
+syncAdminSession();
 
 function applyLang() {
   document.documentElement.lang = LANGS[li];
