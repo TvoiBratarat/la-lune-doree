@@ -19,6 +19,11 @@ create policy "Anyone can add reviews"
   on public.reviews for insert
   with check (char_length(trim(name)) between 1 and 100 and char_length(trim(message)) between 1 and 2000);
 
+drop policy if exists "Admins can delete reviews" on public.reviews;
+create policy "Admins can delete reviews"
+  on public.reviews for delete
+  using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 insert into storage.buckets (id, name, public)
 values ('review-media', 'review-media', true)
 on conflict (id) do update set public = true;
@@ -32,3 +37,11 @@ drop policy if exists "Anyone can upload review photos" on storage.objects;
 create policy "Anyone can upload review photos"
   on storage.objects for insert
   with check (bucket_id = 'review-media');
+
+drop policy if exists "Admins can delete review photos" on storage.objects;
+create policy "Admins can delete review photos"
+  on storage.objects for delete
+  using (
+    bucket_id = 'review-media'
+    and (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
