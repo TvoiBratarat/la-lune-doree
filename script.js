@@ -45,6 +45,11 @@ const T = {
 };
 const TASTE = {hearty:['濃厚','hearty and spiced','copieux et épicé'], sweet:['甘い','sweet','sucré'], light:['軽め','light','léger'], sour:['酸味','sour','acidulé'], salty:['塩味','salty','salé']};
 const SPICE = [['辛くない','not spicy','pas épicé'],['ほんのり辛い','mildly spicy','légèrement épicé'],['中辛','medium','moyennement épicé'],['辛い','hot','piquant']];
+const UI_T = {
+  ja: {admin:'管理者', file_choose:'ファイルを選択', file_none:'ファイルが選択されていません', email:'メールアドレス', password:'パスワード', sign_in:'ログイン', sign_out:'ログアウト', file_label:'写真またはGIFを添付'},
+  en: {admin:'Admin', file_choose:'Choose file', file_none:'No file selected', email:'Email', password:'Password', sign_in:'Sign in', sign_out:'Sign out', file_label:'Attach photo or GIF'},
+  fr: {admin:'Administration', file_choose:'Choisir un fichier', file_none:'Aucun fichier sélectionné', email:'Adresse e-mail', password:'Mot de passe', sign_in:'Se connecter', sign_out:'Se déconnecter', file_label:'Joindre une photo ou un GIF'}
+};
 const items = n => [n + '品', n + (n > 1 ? ' items' : ' item'), n + (n > 1 ? ' plats' : ' plat')];
 const foundText = n => ['該当するお料理：' + n + '品', 'Matching dishes: ' + n, 'Plats correspondants : ' + n];
 const dishes = [
@@ -73,6 +78,7 @@ const dishes = [
 ];
 
 const cookTime = [25, 15, 20, 300, 180, 35, 50, 60, 45, 10, 40, 15, 20, 35, 20, 45, 25, 35, 30, 25, 20, 15];
+const COOK_STATION = ['hot','cold','hot','hot','hot','hot','hot','dessert','dessert','dessert','dessert','cold','cold','hot','cold','hot','hot','hot','hot','dessert','dessert','dessert'];
 
 let li = 0;
 const qty = {};
@@ -100,17 +106,29 @@ function dishHtml(x) {
     <button type="button" data-d="1" aria-label="+">+</button></div></li>`;
 }
 
+function estimatePreparationTime() {
+  const workload = {hot: 0, cold: 0, dessert: 0};
+  dishes.forEach((dish, id) => {
+    const quantity = qty[id] || 0;
+    if (!quantity) return;
+    const station = COOK_STATION[id];
+    const extraPortion = Math.max(2, Math.ceil(cookTime[id] * 0.35));
+    workload[station] += cookTime[id] + (quantity - 1) * extraPortion;
+  });
+  const busiestStation = Math.max(0, ...Object.values(workload));
+  return busiestStation ? Math.ceil((busiestStation + 3) / 5) * 5 : 0;
+}
+
 function renderOrder() {
   let count = 0;
   let sum = 0;
-  let totalMinutes = 0;
+  let totalMinutes = estimatePreparationTime();
   let rows = '';
   dishes.forEach((x, id) => {
     const quantity = qty[id] || 0;
     if (!quantity) return;
     count += quantity;
     sum += quantity * x.p;
-    totalMinutes += quantity * cookTime[id];
     rows += `<li class="dish"><h3>${x.n[li]} × ${quantity}</h3><span class="price">${yen(quantity * x.p)}</span>
       <small>${t('prep_time')}: ${cookTime[id]} × ${quantity} = ${cookTime[id] * quantity} ${t('minutes')}</small></li>`;
   });
@@ -385,6 +403,21 @@ if (supabaseClient) {
 
 syncAdminSession();
 
+function applyUiLanguage() {
+  const words = UI_T[LANGS[li]];
+  document.querySelectorAll('[data-ui-i18n]').forEach(element => {
+    if (words[element.dataset.uiI18n]) element.textContent = words[element.dataset.uiI18n];
+  });
+  const fileInput = $('review-photo');
+  fileInput?.setAttribute('aria-label', words.file_label);
+  const fileName = $('photo-file-name');
+  if (fileName) fileName.textContent = fileInput?.files?.[0]?.name || words.file_none;
+}
+
+$('photo-browse')?.addEventListener('click', () => $('review-photo')?.click());
+$('review-photo')?.addEventListener('change', applyUiLanguage);
+$('review-form')?.addEventListener('reset', () => setTimeout(applyUiLanguage, 0));
+
 function applyLang() {
   document.documentElement.lang = LANGS[li];
   document.title = t('title');
@@ -396,6 +429,7 @@ function applyLang() {
   });
   priceOut.textContent = yen(Number(form.elements.price.value));
   menuList.innerHTML = dishes.map(dishHtml).join('');
+  applyUiLanguage();
   applyFilter();
   renderReviews();
   renderOrder();
