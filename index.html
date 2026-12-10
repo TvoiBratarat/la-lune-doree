@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Lune Dorée</title>
+
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script src="js/script.js" defer></script>
+</head>
+
+<body>
+  <header class="top">
+    <a class="logo" href="#top">
+      <img src="images/logo.png" alt="">
+      La Lune Dorée
+    </a>
+
+    <nav>
+      <a href="#about" data-i18n="nav_about"></a>
+      <a href="#fame" data-i18n="nav_fame"></a>
+      <a href="#menu" data-i18n="nav_menu"></a>
+      <a href="#picker" data-i18n="nav_picker"></a>
+      <a href="#order" data-i18n="nav_order"></a>
+      <a href="#reviews" data-i18n="nav_reviews"></a>
+      <a href="#contacts" data-i18n="nav_contact"></a>
+    </nav>
+
+    <div class="lang">
+      <button type="button" data-lang="ja">日本語</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="fr">FR</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <img class="hero-logo" src="images/logo.png" alt="">
+
+      <span class="badge">
+        <img src="images/star.png" alt="">
+        <span data-i18n="badge"></span>
+      </span>
+
+      <h1>La Lune Dorée</h1>
+      <p data-i18n="hero_p"></p>
+
+      <div class="actions">
+        <a class="btn" href="#menu" data-i18n="nav_menu"></a>
+        <a class="btn ghost" href="#picker" data-i18n="btn_pick"></a>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="split">
+        <div>
+          <h2 data-i18n="nav_about"></h2>
+          <p data-i18n="about_p"></p>
+        </div>
+
+        <img src="images/table.jpg" alt="">
+      </div>
+    </section>
+
+    <section id="fame">
+      <h2 data-i18n="nav_fame"></h2>
+
+      <div class="split">
+        <img src="images/chef.jpg" alt="">
+
+        <div>
+          <h3>
+            <img class="star" src="images/star.png" alt="">
+            <span data-i18n="f1_h"></span>
+          </h3>
+          <p data-i18n="f1_p"></p>
+
+          <h3 data-i18n="f2_h"></h3>
+          <p data-i18n="f2_p"></p>
+
+          <h3 data-i18n="f3_h"></h3>
+          <p data-i18n="f3_p"></p>
+        </div>
+      </div>
+
+      <div class="pair">
+        <img src="images/plating.jpg" alt="">
+        <img src="images/garnish.jpg" alt="">
+      </div>
+    </section>
+
+    <section id="picker">
+      <h2 data-i18n="nav_picker"></h2>
+      <p data-i18n="picker_p"></p>
+
+      <form id="picker-form">
+        <label>
+          <span>
+            <span data-i18n="f_budget"></span>:
+            <output id="price-out"></output>
+          </span>
+
+          <input type="range" name="price" min="800" max="5000" step="100" value="5000">
+        </label>
+
+        <fieldset>
+          <legend data-i18n="f_spice"></legend>
+
+          <label>
+            <input type="radio" name="spice" value="any" checked>
+            <span data-i18n="sp_any"></span>
+          </label>
+
+          <label>
+            <input type="radio" name="spice" value="none">
+            <span data-i18n="sp_none"></span>
+          </label>
+
+          <label>
+            <input type="radio" name="spice" value="mid">
+            <span data-i18n="sp_mid"></span>
+          </label>
+        </fieldset>
+
+        <label>
+          <span data-i18n="f_taste"></span>
+
+          <select name="taste">
+            <option value="any" data-i18n="ta_any"></option>
+            <option value="hearty" data-i18n="ta_hearty"></option>
+            <option value="sweet" data-i18n="ta_sweet"></option>
+            <option value="sour" data-i18n="ta_sour"></option>
+            <option value="salty" data-i18n="ta_salty"></option>
+            <option value="light" data-i18n="ta_light"></option>
+          </select>
+        </label>
+
+        <label>
+          <span data-i18n="f_kcal"></span>
+
+          <select name="kcal">
+            <option value="any" data-i18n="kc_any"></option>
+            <option value="400" data-i18n="kc_400"></option>
+            <option value="600" data-i18n="kc_600"></option>
+            <option value="800" data-i18n="kc_800"></option>
+          </select>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" name="noalc">
+          <span data-i18n="f_noalc"></span>
+        </label>
+
+        <div class="actions">
+          <button class="btn" type="submit" data-i18n="btn_pick"></button>
+          <button class="btn ghost" type="reset" data-i18n="btn_reset"></button>
+        </div>
+      </form>
+    </section>
+
+    <section id="menu">
+      <h2 data-i18n="nav_menu"></h2>
+      <img class="wide" src="images/menu.jpg" alt="">
+      <p id="status" role="status"></p>
+      <ul id="menu-list" class="dishes"></ul>
+    </section>
+
+    <section id="order">
+      <h2 data-i18n="nav_order"></h2>
+      <p data-i18n="order_p"></p>
+
+      <ul id="order-list" class="dishes"></ul>
+
+      <p class="total">
+        <span data-i18n="total"></span>:
+        <strong id="total"></strong>
+      </p>
+      <p class="total">
+        <span data-i18n="time_total"></span>:
+        <strong id="time-total">0</strong>
+      </p>
+
+      <button class="btn ghost" id="clear" type="button" data-i18n="clear"></button>
+    </section>
+
+    <section id="reviews">
+      <h2 data-i18n="nav_reviews"></h2>
+      <p data-i18n="reviews_p"></p>
+
+      <form id="review-form">
+        <label>
+          <span data-i18n="r_name"></span>
+          <input type="text" name="name" required>
+        </label>
+
+        <label>
+          <span data-i18n="r_message"></span>
+          <textarea name="message" rows="4" required></textarea>
+        </label>
+
+        <fieldset class="review-rating">
+          <legend data-i18n="r_rating"></legend>
+          <label><input type="radio" name="rating" value="1" required><span>★</span></label>
+          <label><input type="radio" name="rating" value="2"><span>★★</span></label>
+          <label><input type="radio" name="rating" value="3"><span>★★★</span></label>
+          <label><input type="radio" name="rating" value="4"><span>★★★★</span></label>
+          <label><input type="radio" name="rating" value="5" checked><span>★★★★★</span></label>
+        </fieldset>
+
+        <label>
+          <span data-i18n="r_photo"></span>
+          <input type="file" name="photo" accept="image/jpeg,image/png,image/gif,image/webp">
+        </label>
+
+        <div class="actions">
+          <button class="btn" type="submit" data-i18n="btn_send"></button>
+          <button class="btn ghost" type="reset" data-i18n="btn_reset"></button>
+        </div>
+      </form>
+
+      <p id="review-status" role="status"></p>
+      <div id="review-list" class="reviews"></div>
+    </section>
+
+    <section id="contacts">
+      <h2 data-i18n="nav_contact"></h2>
+      <p data-i18n="addr"></p>
+      <p>TEL 03-1234-5678</p>
+      <p data-i18n="hours"></p>
+    </section>
+  </main>
+
+  <a class="cart" id="cart" href="#order" hidden></a>
+
+  <footer data-i18n="foot"></footer>
+</body>
+
+</html>
