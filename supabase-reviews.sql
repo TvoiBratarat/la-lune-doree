@@ -9,8 +9,6 @@ create table if not exists public.reviews (
 
 alter table public.reviews enable row level security;
 
--- Let the website roles reach the table through the Data API; row policies below
--- still determine which rows they may read or insert.
 grant usage on schema public to anon, authenticated;
 grant select, insert on table public.reviews to anon, authenticated;
 
