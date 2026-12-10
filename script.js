@@ -147,7 +147,7 @@ $('clear').addEventListener('click', () => {
   renderOrder();
 });
 
-const SUPABASE_URL = 'https://qimkotmdtcswawqrflat.supabase.co';
+const SUPABASE_URL = 'https://qfmkokmdtcswawqfrfat.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_EXBIznvKOhIJrh1qX6fwmw_BYdM0y5T';
 
 let supabaseClient = null;
