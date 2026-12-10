@@ -9,10 +9,10 @@
   <link rel="icon" href="images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/style.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="script.js" defer></script>
+  <script src="js/script.js" defer></script>
 </head>
 
 <body>
@@ -22,20 +22,20 @@
       La Lune Dorée
     </a>
 
-    <nav>
-      <a href="#about" data-i18n="nav_about"></a>
-      <a href="#fame" data-i18n="nav_fame"></a>
-      <a href="#menu" data-i18n="nav_menu"></a>
-      <a href="#picker" data-i18n="nav_picker"></a>
-      <a href="#order" data-i18n="nav_order"></a>
-      <a href="#reviews" data-i18n="nav_reviews"></a>
-      <a href="#contacts" data-i18n="nav_contact"></a>
-    </nav>
+    <div class="header-tools">
+      <div class="site-rating" aria-label="Restaurant rating">
+        <span class="site-rating-star">★</span>
+        <strong id="site-rating">5.0</strong>
+        <span id="rating-count">(2)</span>
+      </div>
 
-    <div class="lang">
-      <button type="button" data-lang="ja">日本語</button>
-      <button type="button" data-lang="en">EN</button>
-      <button type="button" data-lang="fr">FR</button>
+      <div class="lang">
+        <button type="button" data-lang="ja">日本語</button>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="fr">FR</button>
+      </div>
+
+      <button class="admin-toggle" id="admin-toggle" type="button">Админ</button>
     </div>
   </header>
 
@@ -226,6 +226,25 @@
 
       <p id="review-status" role="status"></p>
       <div id="review-list" class="reviews"></div>
+
+      <div id="admin-panel" class="admin-panel" hidden>
+        <form id="admin-login-form">
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" required>
+          </label>
+          <label>
+            <span>Пароль</span>
+            <input type="password" name="password" required>
+          </label>
+          <button class="btn" type="submit">Войти</button>
+        </form>
+
+        <div id="admin-session" hidden>
+          <span id="admin-email"></span>
+          <button class="btn ghost" id="admin-logout" type="button">Выйти</button>
+        </div>
+      </div>
     </section>
 
     <section id="contacts">
